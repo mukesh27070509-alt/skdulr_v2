@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
 
         web.settings.apply {
             javaScriptEnabled = true
+            userAgentString = userAgentString + " SkdulrApp" // page skips its own status-bar spacing here
             domStorageEnabled = true                 // localStorage for tasks and settings
             mediaPlaybackRequiresUserGesture = false // lets reminder sounds play
             allowFileAccess = false

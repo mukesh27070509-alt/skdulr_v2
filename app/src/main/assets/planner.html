@@ -162,9 +162,32 @@ button{transition:transform .6s var(--spring),background-color .25s,opacity .25s
 .ind{position:absolute;top:5px;bottom:5px;left:0;border-radius:26px;background:var(--glass-b);box-shadow:0 1px 8px rgba(0,0,0,.14);transition:transform .6s var(--spring),width .6s var(--spring);will-change:transform;pointer-events:none}
 .wbar i{transition:width .8s var(--spring)}
 :root{--st:env(safe-area-inset-top,0px)}
-html:not(.wv){--st:max(env(safe-area-inset-top,0px),30px);padding-top:var(--st)}
+html:not(.wv){--st:max(env(safe-area-inset-top,0px),36px);padding-top:var(--st)}
 html:not(.wv) .ban{top:calc(10px + var(--st))}
 html:not(.wv) .pop{top:calc(64px + var(--st))}
+#sheet{max-height:92%;overflow:auto}
+.srch{width:100%;max-width:none;height:46px;border-radius:23px;padding:0 18px;margin-bottom:14px;text-align:left;font-size:16px;-webkit-appearance:none;appearance:none}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:9px;margin-left:8px;vertical-align:1px}
+.t .tag{display:inline-block;color:#fff!important;text-decoration:none!important}
+.tag.personal{background:#af52de}.tag.study{background:#0a84ff}.tag.work{background:#ff9f0a}.tag.health{background:#30b455}
+.t small.nt{display:block;margin-top:2px;overflow-wrap:anywhere}
+.row.p1{box-shadow:inset 3px 0 0 #30b455}.row.p2{box-shadow:inset 3px 0 0 #ff9f0a}.row.p3{box-shadow:inset 3px 0 0 #ff453a}
+.bars{display:flex;align-items:flex-end;gap:8px;height:100px;margin-top:12px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--ink2)}
+.bc i{width:100%;max-width:26px;border-radius:8px;background:var(--blue);opacity:.45;transition:height .6s var(--spring)}
+.bc.td i{opacity:1}
+html[data-bg="sunset"]{--l1:#ffe3d1;--l2:#f7d1ee;--d1:#2a1218;--d2:#1c1230}
+html[data-bg="ocean"]{--l1:#d3ecff;--l2:#d7f5ee;--d1:#0b1d2e;--d2:#0b2a2a}
+html[data-bg="forest"]{--l1:#dcf2dd;--l2:#f3f0cf;--d1:#0f2416;--d2:#1f2410}
+html[data-bg="mono"]{--l1:#f1f1f3;--l2:#e2e2e7;--d1:#141416;--d2:#232326}
+html[data-bg]{--bg1:var(--l1);--bg2:var(--l2)}
+@media (prefers-color-scheme:dark){html[data-bg]:not([data-theme="light"]){--bg1:var(--d1);--bg2:var(--d2)}}
+html[data-bg][data-theme="dark"]{--bg1:var(--d1);--bg2:var(--d2)}
+.swr{display:flex;justify-content:space-between;padding:4px 6px}
+.pop .swb{display:block;width:34px;height:34px;padding:0;flex:none;border-radius:50%}
+.pop .swb[aria-checked="true"]{box-shadow:0 0 0 3px var(--glass-b),0 0 0 5px var(--ink)}
+.pop .swb[aria-checked="true"]::after{content:none}
+.pop .bgs button{font-size:12.5px;padding:9px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -177,10 +200,11 @@ html:not(.wv) .pop{top:calc(64px + var(--st))}
   <div class="pop glass" id="pop" role="dialog" aria-label="Settings" hidden><div class="ph">Settings</div><div class="sg" style="margin-top:0">Appearance</div><div class="seg" role="radiogroup" aria-label="Appearance">
     <button role="radio" data-th="system">System default</button>
     <button role="radio" data-th="dark">Dark</button>
-    <button role="radio" data-th="light">Light</button></div><div class="sg">Reminder sound</div><div class="fr"><select id="sRem" aria-label="Reminder sound"><option value="off">Off</option><option value="chime">Chime</option><option value="bell">Bell</option><option value="ping">Ping</option><option value="pulse">Pulse</option></select><button class="mini" id="pRem">Play</button></div><div class="sg">Ringing sound</div><div class="fr"><select id="sRing" aria-label="Ringing sound"><option value="off">Off</option><option value="classic">Classic ring</option><option value="digital">Digital alarm</option><option value="soft">Soft melody</option></select><button class="mini" id="pRing">Play</button></div><div class="sg">Vibration</div><div class="fr"><label for="sVib">Vibrate on reminders</label><input type="checkbox" class="sw" id="sVib" role="switch"></div><div class="fr"><select id="sVibP" aria-label="Vibration pattern"><option value="short">Short</option><option value="double">Double</option><option value="long">Long</option></select><button class="mini" id="pVib">Test</button></div><div class="note">The reminder sound plays before a task. The ringing sound plays when it starts. Vibration works on Android phones; iPhones don’t support it in the browser.</div><button class="mini full" id="sDone">Done</button>
+    <button role="radio" data-th="light">Light</button></div><div class="sg">Accent color</div><div class="swr" id="swAcc" role="radiogroup" aria-label="Accent color"></div><div class="sg">Background</div><div class="seg bgs" id="bgSeg" role="radiogroup" aria-label="Background"></div><div class="sg">Reminder sound</div><div class="fr"><select id="sRem" aria-label="Reminder sound"><option value="off">Off</option><option value="chime">Chime</option><option value="bell">Bell</option><option value="ping">Ping</option><option value="pulse">Pulse</option></select><button class="mini" id="pRem">Play</button></div><div class="sg">Ringing sound</div><div class="fr"><select id="sRing" aria-label="Ringing sound"><option value="off">Off</option><option value="classic">Classic ring</option><option value="digital">Digital alarm</option><option value="soft">Soft melody</option></select><button class="mini" id="pRing">Play</button></div><div class="sg">Vibration</div><div class="fr"><label for="sVib">Vibrate on reminders</label><input type="checkbox" class="sw" id="sVib" role="switch"></div><div class="fr"><select id="sVibP" aria-label="Vibration pattern"><option value="short">Short</option><option value="double">Double</option><option value="long">Long</option></select><button class="mini" id="pVib">Test</button></div><div class="note">The reminder sound plays before a task. The ringing sound plays when it starts. Vibration works on Android phones; iPhones don’t support it in the browser.</div><button class="mini full" id="sClr" style="color:var(--red)">Clear completed tasks</button><button class="mini full" id="sDone">Done</button>
   </div>
   <h1 id="title"></h1>
   <div class="sub" id="sub"></div>
+  <input class="srch glass" id="q" type="search" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off">
   <div id="body"></div>
 </div>
 
@@ -201,6 +225,9 @@ html:not(.wv) .pop{top:calc(64px + var(--st))}
     <div class="f"><label for="fTime">Time</label><input type="time" id="fTime"></div>
     <div class="f"><label for="fRem">Reminder</label>
       <select id="fRem"><option value="-1">None</option><option value="0">At time</option><option value="10">10 minutes before</option><option value="60">1 hour before</option><option value="180">3 hours before</option><option value="240">4 hours before</option><option value="34">3 and 4 hours before</option></select></div>
+    <div class="f"><label for="fPri">Priority</label><select id="fPri"><option value="0">None</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></div>
+    <div class="f"><label for="fCat">Category</label><select id="fCat"><option value="">None</option><option value="personal">Personal</option><option value="study">Study</option><option value="work">Work</option><option value="health">Health</option></select></div>
+    <div class="f"><input class="ti" id="fNote" placeholder="Notes" maxlength="200" aria-label="Notes" style="font-size:16px"></div>
   </div>
   <button class="del" id="del" hidden>Delete task</button>
 </div>
@@ -213,12 +240,13 @@ html:not(.wv) .pop{top:calc(64px + var(--st))}
   <div class="wrow"><div class="wg wsm" id="wS1"></div><div class="wg wsm" id="wS2"></div></div>
   <div class="wg wmd" id="wM"></div>
   <div class="wg wlg" id="wL"></div>
+  <div class="wg" id="wT"></div>
 </div>
 
 <div class="ban glass" id="ban" role="status" aria-live="polite"><b id="banT"></b><br><small id="banS"></small></div>
 
 <script>
-if(/; wv\)/.test(navigator.userAgent))document.documentElement.classList.add('wv');
+if(/SkdulrApp/.test(navigator.userAgent))document.documentElement.classList.add('wv');
 const $=s=>document.querySelector(s);
 function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const pad=n=>String(n).padStart(2,'0');
@@ -227,6 +255,15 @@ const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtT=t=>{if(!t)return'';const[a,b]=t.split(':').map(Number);return(a%12||12)+':'+pad(b)+' '+(a<12?'AM':'PM')};
 const WD=['S','M','T','W','T','F','S'];
+const CATS={personal:'Personal',study:'Study',work:'Work',health:'Health'};
+let query='';
+function searchView(body){
+  const q=query.toLowerCase(),r=tasks.filter(t=>(t.title+' '+(t.note||'')+' '+(CATS[t.cat]||'')).toLowerCase().includes(q)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  $('#title').textContent='Search';$('#sub').textContent=r.length+(r.length===1?' result':' results');
+  if(!r.length){const l=h('div','list');l.append(h('div','empty','No matching tasks'));body.append(l);return}
+  let last='',l;
+  r.forEach(t=>{if(t.date!==last){last=t.date;body.append(h('div','sec',pd(t.date).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'})));l=h('div','list');body.append(l)}l.append(taskRow(t))});
+}
 let tasks=[],view='day',sel=ds(new Date()),editId=null;
 try{tasks=JSON.parse(localStorage.getItem('planner.tasks')||'[]')}catch(e){tasks=[]}
 function save(){try{localStorage.setItem('planner.tasks',JSON.stringify(tasks))}catch(e){}}
@@ -239,6 +276,10 @@ function taskRow(t){
   c.onclick=e=>{e.stopPropagation();t.done=!t.done;popId=t.id;save();render();setTimeout(()=>{popId=null},500)};
   const x=h('div','t');x.append(h('span',0,t.title));
   const m=[fmtT(t.time)].filter(Boolean).join('');if(m||t.remind>=0){const s=h('small',0,m);if(t.remind>=0){s.append(h('span','bell',(m?'  ':'')+'🔔'));s.lastChild.style.display='inline'}x.append(s)}
+  if(t.note)x.append(h('small','nt',t.note));
+  if(t.cat&&CATS[t.cat])x.firstChild.append(h('span','tag '+t.cat,CATS[t.cat]));
+  if(t.pri)r.classList.add('p'+t.pri);
+  if(!t.done&&t.time&&new Date(t.date+'T'+t.time)<new Date()){const sm=x.querySelector('small');if(sm)sm.style.color='var(--red)'}
   r.append(c,x);r.onclick=()=>openSheet(t.id);return r;
 }
 function listFor(d){
@@ -271,6 +312,7 @@ function render(){
     if(ent){const b=$('#body');[...b.children].forEach((e,i)=>e.style.setProperty('--i',i));b.classList.add('enter');clearTimeout(entT);entT=setTimeout(()=>b.classList.remove('enter'),1100)}
   });
   const d=pd(sel),body=$('#body');body.replaceChildren();
+  if(query){searchView(body);return}
   const todayK=ds(new Date());
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   if(view==='day'){
@@ -322,6 +364,7 @@ function openSheet(id,pt){
   $('#fDate').value=t?t.date:sel;
   $('#fTime').value=t?t.time:(pt||pad(now.getHours())+':00');
   $('#fRem').value=t?String(t.remind):(sel===ds(add(new Date(),1))?'34':'-1');
+  $('#fPri').value=t?String(t.pri||0):'0';$('#fCat').value=t?(t.cat||''):'';$('#fNote').value=t?(t.note||''):'';
   $('#del').hidden=!t;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');
   setTimeout(()=>$('#fTitle').focus(),300);
@@ -331,7 +374,7 @@ function closeSheet(){$('#sheet').classList.remove('on');$('#wsheet').classList.
 function commit(){
   const title=$('#fTitle').value.trim();
   if(!title){$('#fTitle').focus();return}
-  const o={title,date:$('#fDate').value||sel,time:$('#fTime').value,remind:+$('#fRem').value,fired:false,fi:[]};
+  const o={title,date:$('#fDate').value||sel,time:$('#fTime').value,remind:+$('#fRem').value,fired:false,fi:[],pri:+$('#fPri').value,cat:$('#fCat').value,note:$('#fNote').value.trim()};
   if(editId){Object.assign(tasks.find(x=>x.id===editId),o)}
   else tasks.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),done:false,...o});
   sel=o.date;enterNext=true;save();closeSheet();render();
@@ -371,7 +414,7 @@ $('#themeBtn').onclick=e=>{e.stopPropagation();$('#pop').hidden=!$('#pop').hidde
 document.querySelectorAll('#pop [data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;try{localStorage.setItem('planner.theme',theme)}catch(e){}applyTheme()});
 document.addEventListener('click',e=>{if(!e.target.closest('#pop'))$('#pop').hidden=true});
 applyTheme();
-let cfg={rem:'chime',ring:'classic',vib:true,vibp:'double'};
+let cfg={rem:'chime',ring:'classic',vib:true,vibp:'double',acc:'Blue',bg:'aurora'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('planner.cfg')||'{}'))}catch(e){}
 function saveCfg(){try{localStorage.setItem('planner.cfg',JSON.stringify(cfg))}catch(e){}}
 const SND={
@@ -461,10 +504,37 @@ function renderWidgets(){
 function refreshHome(){
   $('#wBtn').innerHTML=iconSVG('ig1');
   $('#bigIcon').innerHTML=iconSVG('ig2');
-  setIcons();renderWidgets();
+  setIcons();renderWidgets();renderStats();
 }
 $('#wBtn').onclick=()=>{refreshHome();$('#wsheet').classList.add('on');$('#scrim').classList.add('on')};
 $('#wClose').onclick=closeSheet;
+function renderStats(){
+  const w=weekOf(ds(new Date())),cnt=w.map(d=>byDay(ds(d)).filter(t=>t.done).length),mx=Math.max(1,...cnt),tot=cnt.reduce((a,b)=>a+b,0),pend=tasks.filter(t=>!t.done).length;
+  const hd=h('div','wh','This week');hd.append(h('span',0,tot+' done · '+pend+' pending'));
+  const bars=h('div','bars');
+  w.forEach((d,i)=>{const c=h('div','bc'+(ds(d)===ds(new Date())?' td':'')),b=h('i');b.style.height=(8+cnt[i]/mx*64)+'px';c.append(b,h('span',0,WD[d.getDay()]));bars.append(c)});
+  $('#wT').replaceChildren(hd,bars);
+}
+const ACC={Blue:'#0a84ff',Purple:'#bf5af2',Pink:'#ff375f',Orange:'#ff9f0a',Green:'#30b455',Teal:'#2bb3b0'};
+const BGS={aurora:'Aurora',sunset:'Sunset',ocean:'Ocean',forest:'Forest',mono:'Mono'};
+function applyLook(){
+  const r=document.documentElement;
+  r.style.setProperty('--blue',ACC[cfg.acc]||ACC.Blue);
+  if(cfg.bg&&cfg.bg!=='aurora')r.setAttribute('data-bg',cfg.bg);else r.removeAttribute('data-bg');
+  document.querySelectorAll('#swAcc button').forEach(b=>b.setAttribute('aria-checked',b.dataset.a===cfg.acc));
+  document.querySelectorAll('#bgSeg button').forEach(b=>b.setAttribute('aria-checked',b.dataset.b===(cfg.bg||'aurora')));
+}
+Object.entries(ACC).forEach(([n,c])=>{const b=h('button','swb');b.dataset.a=n;b.style.background=c;b.setAttribute('role','radio');b.setAttribute('aria-label',n);b.onclick=()=>{cfg.acc=n;saveCfg();applyLook()};$('#swAcc').append(b)});
+Object.entries(BGS).forEach(([k,n])=>{const b=h('button',0,n);b.dataset.b=k;b.setAttribute('role','radio');b.onclick=()=>{cfg.bg=k;saveCfg();applyLook()};$('#bgSeg').append(b)});
+applyLook();
+$('#q').oninput=e=>{query=e.target.value.trim();render()};
+let clrT;
+$('#sClr').onclick=()=>{
+  const b=$('#sClr'),lbl='Clear completed tasks';
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to confirm';clrT=setTimeout(()=>{b.dataset.arm='';b.textContent=lbl},3000);return}
+  clearTimeout(clrT);b.dataset.arm='';b.textContent=lbl;
+  const n=tasks.filter(t=>t.done).length;tasks=tasks.filter(t=>!t.done);save();render();banner('Cleared',n+' completed task'+(n===1?'':'s')+' removed');
+};
 setInterval(refreshHome,30000);
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
 $('#today').onclick=()=>{sel=ds(new Date());enterNext=true;render()};
