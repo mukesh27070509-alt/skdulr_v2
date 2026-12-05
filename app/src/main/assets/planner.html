@@ -133,7 +133,35 @@ html,body{min-width:340px}
 .wt span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt.done span:nth-child(2){text-decoration:line-through;color:var(--ink2)}
 .wt small{color:var(--ink2);font-size:12px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--spring:cubic-bezier(.3,1.4,.5,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.032,0.113,0.223,0.346,0.471,0.59,0.697,0.79,0.866,0.928,0.975,1.009,1.032,1.046,1.053,1.054,1.052,1.047,1.041,1.035,1.028,1.021,1.016,1.011,1.007,1.004,1.001,0.999,0.998,0.997,0.997,0.997,0.997,0.997,0.998,0.998,0.999,0.999,0.999,1)}}
+html{scroll-behavior:smooth;overscroll-behavior-y:none}
+body{touch-action:manipulation}
+button{transition:transform .6s var(--spring),background-color .25s,opacity .25s}
+.pill:active,.fab:active,.tabs button:active,.pop .mini:active,.del:active{transform:scale(.92);transition-duration:.1s}
+.dbtn:active,.cell:active{transform:scale(.88);transition-duration:.1s}
+.row:active,.wt:active,.pop .seg button:active{transform:scale(.985);transition-duration:.1s}
+.dbtn b,.cell b{transition:background-color .3s,color .3s}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.enter .dbtn.sel b,.enter .cell.sel b{animation:pop .6s var(--spring)}
+.chk{transition:background-color .25s,border-color .25s}
+.chk.pop{animation:pop .6s var(--spring)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.enter>:not(.strip):not(.grid){animation:rise .7s var(--spring) both;animation-delay:calc(var(--i,0)*45ms)}
+.ban{transition:transform .7s var(--spring)}
+.sheet{transition:transform .65s var(--spring);will-change:transform}
+.sheet.glass{box-shadow:var(--shadow),0 100px 0 0 Canvas}
+.scrim{transition:opacity .35s}
+.grab{position:relative;touch-action:none;cursor:grab}
+.grab::before{content:"";position:absolute;inset:-14px -70px -12px}
+@keyframes pin{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.92)}to{opacity:1;transform:translateX(-50%)}}
+.pop:not([hidden]){animation:pin .55s var(--spring)}
+.tabs{position:relative}
+.tabs button{position:relative;z-index:1;transition:color .3s,transform .6s var(--spring)}
+.tabs button[aria-pressed="true"]{background:none;box-shadow:none}
+.ind{position:absolute;top:5px;bottom:5px;left:0;border-radius:26px;background:var(--glass-b);box-shadow:0 1px 8px rgba(0,0,0,.14);transition:transform .6s var(--spring),width .6s var(--spring);will-change:transform;pointer-events:none}
+.wbar i{transition:width .8s var(--spring)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -153,7 +181,7 @@ html,body{min-width:340px}
 </div>
 
 <div class="bar">
-  <div class="tabs glass" role="group" aria-label="View">
+  <div class="tabs glass" role="group" aria-label="View"><i class="ind" id="ind"></i>
     <button data-v="day">Agenda</button><button data-v="week">Day plan</button><button data-v="month">Month</button>
   </div>
   <button class="fab glass" id="add" aria-label="Add task">+</button>
@@ -202,8 +230,8 @@ const weekOf=d=>{const s=add(pd(d),-pd(d).getDay());return[...Array(7)].map((_,i
 
 function taskRow(t){
   const r=h('button','row'+(t.done?' done':''));
-  const c=h('span','chk','✓');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',t.done);c.setAttribute('aria-label','Mark complete');
-  c.onclick=e=>{e.stopPropagation();t.done=!t.done;save();render()};
+  const c=h('span','chk'+(t.id===popId?' pop':''),'✓');c.setAttribute('role','checkbox');c.setAttribute('aria-checked',t.done);c.setAttribute('aria-label','Mark complete');
+  c.onclick=e=>{e.stopPropagation();t.done=!t.done;popId=t.id;save();render();setTimeout(()=>{popId=null},500)};
   const x=h('div','t');x.append(h('span',0,t.title));
   const m=[fmtT(t.time)].filter(Boolean).join('');if(m||t.remind>=0){const s=h('small',0,m);if(t.remind>=0){s.append(h('span','bell',(m?'  ':'')+'🔔'));s.lastChild.style.display='inline'}x.append(s)}
   r.append(c,x);r.onclick=()=>openSheet(t.id);return r;
@@ -218,10 +246,25 @@ function dayBtn(d,cls){
   if(cls==='dbtn'){b.append(h('span',0,WD[d.getDay()]))}
   b.append(h('b',0,d.getDate()),h('i'));
   b.setAttribute('aria-label',d.toDateString());
-  b.onclick=()=>{sel=k;render()};return b;
+  b.onclick=()=>{sel=k;enterNext=true;render()};return b;
 }
+let enterNext=false,popId=null,indInit=false,entT;
+function moveInd(){
+  const b=document.querySelector('.tabs button[aria-pressed="true"]'),i=$('#ind');
+  if(!b||!i)return;
+  if(!indInit)i.style.transition='none';
+  i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)';
+  if(!indInit){void i.offsetWidth;i.style.transition='';indInit=true}
+}
+window.addEventListener('resize',()=>{indInit=false;moveInd()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{indInit=false;moveInd()});
 function render(){
   setTimeout(refreshHome,0);
+  const ent=enterNext;enterNext=false;
+  requestAnimationFrame(()=>{
+    moveInd();
+    if(ent){const b=$('#body');[...b.children].forEach((e,i)=>e.style.setProperty('--i',i));b.classList.add('enter');clearTimeout(entT);entT=setTimeout(()=>b.classList.remove('enter'),1100)}
+  });
   const d=pd(sel),body=$('#body');body.replaceChildren();
   const todayK=ds(new Date());
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
@@ -259,6 +302,7 @@ function render(){
   }
 }
 function shift(n){
+  enterNext=true;
   const d=pd(sel);
   if(view==='day')sel=ds(add(d,n));
   else if(view==='week')sel=ds(add(d,7*n));
@@ -285,7 +329,7 @@ function commit(){
   const o={title,date:$('#fDate').value||sel,time:$('#fTime').value,remind:+$('#fRem').value,fired:false,fi:[]};
   if(editId){Object.assign(tasks.find(x=>x.id===editId),o)}
   else tasks.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),done:false,...o});
-  sel=o.date;save();closeSheet();render();
+  sel=o.date;enterNext=true;save();closeSheet();render();
 }
 let bt;
 function banner(t,s,ring){
@@ -418,8 +462,8 @@ $('#wBtn').onclick=()=>{refreshHome();$('#wsheet').classList.add('on');$('#scrim
 $('#wClose').onclick=closeSheet;
 setInterval(refreshHome,30000);
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
-$('#today').onclick=()=>{sel=ds(new Date());render()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;wantScroll=view==='week';render()});
+$('#today').onclick=()=>{sel=ds(new Date());enterNext=true;render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;wantScroll=view==='week';enterNext=true;render()});
 $('#add').onclick=()=>openSheet(null);
 $('#fDate').onchange=()=>{if($('#fDate').value===ds(add(new Date(),1))&&$('#fRem').value==='-1')$('#fRem').value='34'};
 $('#cancel').onclick=closeSheet;$('#scrim').onclick=closeSheet;$('#save').onclick=commit;
@@ -427,6 +471,13 @@ $('#fTitle').onkeydown=e=>{if(e.key==='Enter')commit()};
 document.onkeydown=e=>{if(e.key==='Escape')closeSheet()};
 $('#del').onclick=()=>{tasks=tasks.filter(x=>x.id!==editId);save();closeSheet();render()};
 $('#ban').onclick=()=>$('#ban').classList.remove('on');
+document.querySelectorAll('.sheet').forEach(sh=>{
+  const g=sh.querySelector('.grab');let y0=null,dy=0;
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;sh.style.transition='none';g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform='translate(-50%,'+dy+'px)'});
+  const end=()=>{if(y0===null)return;y0=null;sh.style.transition='';sh.style.transform='';if(dy>110)closeSheet()};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+});
 render();check();setInterval(check,15000);
 </script>
 </body>

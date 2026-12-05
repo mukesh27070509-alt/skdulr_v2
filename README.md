@@ -14,4 +14,6 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`
 **GitHub (no installs):** push this folder to a repo, open Actions > Build APK > Run workflow,
 then download `Skdulr-debug-apk` from the run.
 
+Requires Android 10 (API 29) or newer.
+
 Install the APK on your phone (allow "install unknown apps" for the app you open it from).
