@@ -161,6 +161,10 @@ button{transition:transform .6s var(--spring),background-color .25s,opacity .25s
 .tabs button[aria-pressed="true"]{background:none;box-shadow:none}
 .ind{position:absolute;top:5px;bottom:5px;left:0;border-radius:26px;background:var(--glass-b);box-shadow:0 1px 8px rgba(0,0,0,.14);transition:transform .6s var(--spring),width .6s var(--spring);will-change:transform;pointer-events:none}
 .wbar i{transition:width .8s var(--spring)}
+:root{--st:env(safe-area-inset-top,0px)}
+html:not(.wv){--st:max(env(safe-area-inset-top,0px),30px);padding-top:var(--st)}
+html:not(.wv) .ban{top:calc(10px + var(--st))}
+html:not(.wv) .pop{top:calc(64px + var(--st))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -214,6 +218,7 @@ button{transition:transform .6s var(--spring),background-color .25s,opacity .25s
 <div class="ban glass" id="ban" role="status" aria-live="polite"><b id="banT"></b><br><small id="banS"></small></div>
 
 <script>
+if(/; wv\)/.test(navigator.userAgent))document.documentElement.classList.add('wv');
 const $=s=>document.querySelector(s);
 function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 const pad=n=>String(n).padStart(2,'0');
